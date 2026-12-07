@@ -36,7 +36,7 @@ offline row runs in CI on every push with no API key; the Claude row was run loc
 | faithfulness (lexical) | 1.000 | 0.897 | extraction copies, so it scores 1.0 by construction; Claude paraphrases |
 | judge (1–5) | – | **4.0** | LLM-as-judge: are the claims supported by the sources? |
 | abstain accuracy | 0.000 | **1.000** | all four out-of-scope questions correctly refused |
-| false abstain rate | 0.000 | 0.091 | two in-scope questions refused (the cost of abstaining at all) |
+| false abstain rate | 0.000 | 0.091 | two in-scope questions refused: q02 and q16 (see below) |
 
 What the two rows say together: the retriever is the same, so every difference is the
 answerer. Claude is more correct (+4.5 points of fact recall), it abstains when it should
@@ -44,10 +44,15 @@ answerer. Claude is more correct (+4.5 points of fact recall), it abstains when 
 faithfulness drop is paraphrasing, not invention; the judge score of 4.0 is the better
 measure for a generative answerer, which is why the harness has both.
 
-The one retrieval miss is q16 ("What EPC rating does a rental property need?"): the corpus
-says "Energy Performance Certificate rated E" and never uses the token "EPC". A real
-embedding model would bridge that; the hashed TF-IDF embedder used offline cannot. That is
-exactly the kind of thing the harness is for.
+**The two "false" abstentions are not the same failure.** q16 ("What EPC rating does a
+rental property need?") is the retrieval miss: the corpus says "Energy Performance
+Certificate rated E" and never uses the token "EPC", so the hashed TF-IDF embedder returns
+four unrelated chunks. Claude looked at them and refused, which is the correct behaviour on
+bad context; the metric counts it as a false abstention only because the question is in
+scope. A real embedding model would fix the retrieval. q02 ("What is the maximum deposit a
+landlord can ask for?") is a genuine false refusal: the deposits document was retrieved and
+Claude still declined. That is the next thing to debug, and the harness is what makes it
+visible.
 
 **Abstention trade-off in the baseline.** Raising the extractive answerer's overlap threshold
 from 1 to 2 lifts its abstain accuracy from 0.00 to 0.50 but drops fact recall from 0.864 to
