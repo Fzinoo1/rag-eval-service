@@ -22,31 +22,39 @@ with expected sources and gold facts, four of which are deliberately out of scop
 command that prints the numbers. Change the chunk size, the fusion weights or the prompt and
 you can see whether it got better or worse. That loop is the actual engineering work in RAG.
 
-## Results (offline baseline, run in CI with no API key)
+## Results
 
-Extractive answerer, k = 4, hybrid retrieval, 34 chunks from 8 documents:
+Same 26 questions, same index (34 chunks from 8 documents), k = 4, hybrid retrieval. The
+offline row runs in CI on every push with no API key; the Claude row was run locally on
+7 December 2026 with `rag-eval --judge` (`RAG_MODEL=claude-sonnet-5-5`).
 
-| Metric | Value | Meaning |
-|---|---|---|
-| hit@4 | **0.955** | 21 of 22 in-scope questions retrieve the right document |
-| MRR | 0.856 | the right document is usually first or second |
-| fact recall | 0.864 | share of gold facts present in the answer |
-| faithfulness | 1.000 | extraction cannot invent; this is the floor Claude must match |
-| abstain accuracy | 0.000 | the extractive baseline never abstains (see below) |
-| false abstain rate | 0.000 | |
+| Metric | Extractive baseline | Claude | Meaning |
+|---|---|---|---|
+| hit@4 | 0.955 | 0.955 | retrieval is identical; 21 of 22 in-scope questions get the right document |
+| MRR | 0.856 | 0.856 | the right document is usually first or second |
+| fact recall | 0.864 | **0.909** | share of gold facts present in the answer |
+| faithfulness (lexical) | 1.000 | 0.897 | extraction copies, so it scores 1.0 by construction; Claude paraphrases |
+| judge (1–5) | – | **4.0** | LLM-as-judge: are the claims supported by the sources? |
+| abstain accuracy | 0.000 | **1.000** | all four out-of-scope questions correctly refused |
+| false abstain rate | 0.000 | 0.091 | two in-scope questions refused (the cost of abstaining at all) |
+
+What the two rows say together: the retriever is the same, so every difference is the
+answerer. Claude is more correct (+4.5 points of fact recall), it abstains when it should
+(the baseline never does), and it pays for that with two false refusals. The lexical
+faithfulness drop is paraphrasing, not invention; the judge score of 4.0 is the better
+measure for a generative answerer, which is why the harness has both.
 
 The one retrieval miss is q16 ("What EPC rating does a rental property need?"): the corpus
-says "Energy Performance Certificate rated E" and never uses the token "EPC". A real embedding
-model would bridge that; the hashed TF-IDF embedder used offline cannot. That is exactly the
-kind of thing the harness is for.
+says "Energy Performance Certificate rated E" and never uses the token "EPC". A real
+embedding model would bridge that; the hashed TF-IDF embedder used offline cannot. That is
+exactly the kind of thing the harness is for.
 
-**Abstention trade-off.** Raising the extractive answerer's overlap threshold from 1 to 2 lifts
-abstain accuracy from 0.00 to 0.50 but drops fact recall from 0.864 to 0.727 and introduces
-false abstentions on in-scope questions (0.09). The default keeps recall; the Claude answerer
-is the one expected to abstain properly, because it is told to.
+**Abstention trade-off in the baseline.** Raising the extractive answerer's overlap threshold
+from 1 to 2 lifts its abstain accuracy from 0.00 to 0.50 but drops fact recall from 0.864 to
+0.727 and introduces false abstentions (0.09). The default keeps recall; abstention is the
+LLM answerer's job, because it is told to.
 
-To get the Claude numbers (and an LLM-as-judge faithfulness score), set `ANTHROPIC_API_KEY`
-and run `rag-eval --judge`. Results are written to `eval/results/`.
+Raw results for both runs are in `eval/results/`.
 
 ## Run it
 

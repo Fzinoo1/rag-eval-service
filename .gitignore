@@ -3,7 +3,7 @@ __pycache__/
 .venv/
 .env
 .chroma/
-eval/results/
+eval/results/latest.json
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
