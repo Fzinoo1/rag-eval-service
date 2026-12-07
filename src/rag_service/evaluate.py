@@ -200,7 +200,7 @@ def main(argv: list[str] | None = None) -> None:
 
     use_claude = bool(os.getenv("ANTHROPIC_API_KEY")) and not a.extractive
     answerer: Answerer = ClaudeAnswerer() if use_claude else ExtractiveAnswerer()
-    judge_model = os.getenv("RAG_MODEL", "claude-sonnet-4-5") if a.judge and use_claude else None
+    judge_model = os.getenv("RAG_MODEL", "claude-sonnet-5-5") if a.judge and use_claude else None
 
     retriever = HybridRetriever(a.chroma)
     if retriever.count() == 0:

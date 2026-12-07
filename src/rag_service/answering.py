@@ -48,7 +48,7 @@ class ClaudeAnswerer:
         from anthropic import Anthropic
 
         self.client = Anthropic()
-        self.model = model or os.getenv("RAG_MODEL", "claude-sonnet-4-5")
+        self.model = model or os.getenv("RAG_MODEL", "claude-sonnet-5-5")
 
     def answer(self, question: str, hits: list[Hit]) -> Answer:
         if not hits:
