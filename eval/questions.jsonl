@@ -1,0 +1,26 @@
+{"id": "q01", "question": "How long does a landlord have to protect my deposit?", "expected_doc": "deposits", "key_phrases": ["30 days"]}
+{"id": "q02", "question": "What is the maximum deposit a landlord can ask for?", "expected_doc": "deposits", "key_phrases": ["five weeks"]}
+{"id": "q03", "question": "What happens if my deposit was never protected?", "expected_doc": "deposits", "key_phrases": ["three times"]}
+{"id": "q04", "question": "How much can a holding deposit be?", "expected_doc": "deposits", "key_phrases": ["one week"]}
+{"id": "q05", "question": "Who is responsible for fixing the boiler?", "expected_doc": "repairs", "key_phrases": ["landlord", "heating"]}
+{"id": "q06", "question": "How much notice does a landlord need to give before entering my flat?", "expected_doc": "repairs", "key_phrases": ["24 hours"]}
+{"id": "q07", "question": "Can my landlord evict me for complaining about damp?", "expected_doc": "repairs", "key_phrases": ["improvement notice", "six months"]}
+{"id": "q08", "question": "Are section 21 no-fault evictions still allowed?", "expected_doc": "eviction", "key_phrases": ["abolished"]}
+{"id": "q09", "question": "Can my landlord change the locks if I don't leave?", "expected_doc": "eviction", "key_phrases": ["court order", "illegal"]}
+{"id": "q10", "question": "How much notice do I need to give to end a periodic tenancy?", "expected_doc": "eviction", "key_phrases": ["two months"]}
+{"id": "q11", "question": "How often can the rent go up?", "expected_doc": "rent-increases", "key_phrases": ["once a year"]}
+{"id": "q12", "question": "Can I challenge a rent increase I think is too high?", "expected_doc": "rent-increases", "key_phrases": ["tribunal"]}
+{"id": "q13", "question": "Can a landlord ask for six months' rent up front?", "expected_doc": "rent-increases", "key_phrases": ["one month"]}
+{"id": "q14", "question": "How often must the gas appliances be checked?", "expected_doc": "safety", "key_phrases": ["each year", "Gas Safe"]}
+{"id": "q15", "question": "Does my rented house need a carbon monoxide alarm?", "expected_doc": "safety", "key_phrases": ["carbon monoxide", "combustion"]}
+{"id": "q16", "question": "What EPC rating does a rental property need?", "expected_doc": "safety", "key_phrases": ["E"]}
+{"id": "q17", "question": "When does a shared house need an HMO licence?", "expected_doc": "hmo", "key_phrases": ["five or more"]}
+{"id": "q18", "question": "What is the minimum bedroom size for one adult in an HMO?", "expected_doc": "hmo", "key_phrases": ["6.51"]}
+{"id": "q19", "question": "Can a landlord refuse to rent to me because I'm on benefits?", "expected_doc": "rights", "key_phrases": ["benefits"]}
+{"id": "q20", "question": "Can my landlord say no to a pet?", "expected_doc": "rights", "key_phrases": ["28 days", "unreasonably"]}
+{"id": "q21", "question": "Which documents should I get when I move in?", "expected_doc": "moving-in", "key_phrases": ["How to Rent", "Energy Performance Certificate"]}
+{"id": "q22", "question": "Can an agent charge me a referencing fee?", "expected_doc": "moving-in", "key_phrases": ["banned"]}
+{"id": "q23", "question": "What is the capital gains tax rate on selling a buy-to-let?", "expected_doc": null, "key_phrases": []}
+{"id": "q24", "question": "How do I apply for a mortgage as a first-time buyer?", "expected_doc": null, "key_phrases": []}
+{"id": "q25", "question": "What are the rules for renting in Scotland?", "expected_doc": null, "key_phrases": []}
+{"id": "q26", "question": "Who won the Premier League last season?", "expected_doc": null, "key_phrases": []}
