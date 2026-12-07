@@ -119,7 +119,7 @@ def llm_judge(question: str, answer: str, hits: list[Hit], model: str) -> int:
         f"Sources:\n{sources}\n\nQuestion: {question}\n\nAnswer: {answer}"
     )
     msg = Anthropic().messages.create(
-        model=model, max_tokens=5, temperature=0, messages=[{"role": "user", "content": prompt}]
+        model=model, max_tokens=5, messages=[{"role": "user", "content": prompt}]
     )
     text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     m = re.search(r"[1-5]", text)

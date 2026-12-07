@@ -56,7 +56,6 @@ class ClaudeAnswerer:
         msg = self.client.messages.create(
             model=self.model,
             max_tokens=400,
-            temperature=0,
             system=SYSTEM,
             messages=[
                 {
