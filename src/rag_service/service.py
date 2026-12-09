@@ -1,4 +1,4 @@
-"""FastAPI surface: /health, /ingest, /ask."""
+"""FastAPI surface: /health, /ingest, /ask. /ask goes through the guarded pipeline."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from rag_service.answering import Answerer, default_answerer
 from rag_service.chunking import load_corpus
+from rag_service.pipeline import ask as run_pipeline
 from rag_service.retrieval import HybridRetriever
 
 load_dotenv()
@@ -34,7 +35,9 @@ class Source(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     abstained: bool
+    refused: bool
     model: str
+    prompt_version: str | None
     sources: list[Source]
 
 
@@ -59,13 +62,15 @@ def create_app(
 
     @app.post("/ask", response_model=AskResponse)
     def ask(req: AskRequest) -> AskResponse:
-        hits = app.state.retriever.search(req.question, k=req.k)
-        ans = app.state.answerer.answer(req.question, hits)
+        out = run_pipeline(req.question, app.state.retriever, app.state.answerer, req.k)
+        ans = out.answer
         return AskResponse(
             answer=ans.text,
             abstained=ans.abstained,
+            refused=ans.refused,
             model=ans.model,
-            sources=[Source(**{k: getattr(h, k) for k in Source.model_fields}) for h in hits],
+            prompt_version=ans.prompt_version,
+            sources=[Source(**{k: getattr(h, k) for k in Source.model_fields}) for h in out.hits],
         )
 
     return app

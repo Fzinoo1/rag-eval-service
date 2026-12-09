@@ -3,6 +3,9 @@
 ClaudeAnswerer grounds the model strictly in retrieved chunks and asks it to cite them and
 to abstain when the context does not cover the question.
 
+The system prompt is versioned (see rag_service.prompts); each Answer records which version
+produced it.
+
 ExtractiveAnswerer needs no model: it returns the most query-relevant sentences from the
 top chunks. It exists so the service, tests and CI eval run offline, and it is a useful
 floor: if Claude cannot beat extraction on faithfulness, something is wrong with the prompt.
@@ -16,16 +19,10 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from rag_service.embeddings import tokenize
+from rag_service.prompts import ABSTAIN, REFUSE, Prompt, load_prompt
 from rag_service.retrieval import Hit
 
-ABSTAIN = "I can't answer that from the guidance I have."
-
-SYSTEM = f"""You answer questions about private renting in England using ONLY the numbered
-sources provided. Rules:
-- Every factual sentence must be supported by a source; cite it like [1] or [2].
-- If the sources do not contain the answer, reply exactly: "{ABSTAIN}"
-- British English, plain language, no more than 120 words, no preamble.
-- Do not give legal advice; describe what the guidance says."""
+__all__ = ["ABSTAIN", "REFUSE", "Answer", "Answerer", "ClaudeAnswerer", "ExtractiveAnswerer"]
 
 
 @dataclass
@@ -33,6 +30,8 @@ class Answer:
     text: str
     abstained: bool
     model: str
+    refused: bool = False
+    prompt_version: str | None = None
 
 
 class Answerer(Protocol):
@@ -44,28 +43,33 @@ def _format_sources(hits: list[Hit]) -> str:
 
 
 class ClaudeAnswerer:
-    def __init__(self, model: str | None = None):
+    def __init__(self, model: str | None = None, prompt: Prompt | None = None):
         from anthropic import Anthropic
 
         self.client = Anthropic()
         self.model = model or os.getenv("RAG_MODEL", "claude-sonnet-5-5")
+        self.prompt = prompt or load_prompt()
 
     def answer(self, question: str, hits: list[Hit]) -> Answer:
+        v = self.prompt.version
         if not hits:
-            return Answer(ABSTAIN, True, self.model)
+            return Answer(ABSTAIN, True, self.model, prompt_version=v)
         msg = self.client.messages.create(
             model=self.model,
             max_tokens=400,
-            system=SYSTEM,
+            system=self.prompt.text,
             messages=[
                 {
                     "role": "user",
-                    "content": f"Sources:\n\n{_format_sources(hits)}\n\nQuestion: {question}",
+                    "content": f"Sources:\n\n{_format_sources(hits)}\n\n"
+                    f"<question>{question}</question>",
                 }
             ],
         )
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
-        return Answer(text, text.startswith(ABSTAIN), self.model)
+        return Answer(
+            text, text.startswith(ABSTAIN), self.model, text.startswith(REFUSE), prompt_version=v
+        )
 
 
 class ExtractiveAnswerer:

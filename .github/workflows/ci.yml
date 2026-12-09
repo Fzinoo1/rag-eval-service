@@ -15,10 +15,10 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: pytest -q
-      - name: Offline eval (extractive answerer, no API key)
+      - name: Offline eval and regression gate (extractive answerer, no API key)
         run: |
           rag-ingest
-          rag-eval --out eval/results/ci.json
+          rag-eval --extractive --baseline eval/baseline.offline.json --out eval/results/ci.json
       - uses: actions/upload-artifact@v4
         with:
           name: eval-results
