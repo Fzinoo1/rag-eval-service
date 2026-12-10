@@ -116,3 +116,10 @@ def test_install_creates_config_when_missing(tmp_path):
     cfg = tmp_path / "Claude" / "claude_desktop_config.json"
     assert mcp_server.install_desktop_config(cfg) is None
     assert "renting-guidance" in json.loads(cfg.read_text())["mcpServers"]
+
+
+def test_k_is_clamped_to_a_sane_range():
+    """A client cannot ask for the whole corpus, and k=0 still returns one passage."""
+    assert len(call("search_guidance", {"query": QUESTION, "k": 500})["result"]) <= 10
+    assert len(call("search_guidance", {"query": QUESTION, "k": 0})["result"]) == 1
+    assert len(call("ask_guidance", {"question": QUESTION, "k": 500})["sources"]) <= 10
