@@ -47,12 +47,18 @@ def call(name: str, args: dict, server=None, **client_kw):
     return anyio.run(go)
 
 
-def test_lists_the_four_tools():
+def test_lists_the_tools():
     async def go():
         async with Client(mcp_server.mcp) as c:
             return sorted(t.name for t in (await c.list_tools()).tools)
 
-    assert anyio.run(go) == ["ask_guidance", "check_question", "list_documents", "search_guidance"]
+    assert anyio.run(go) == [
+        "ask_guidance",
+        "check_question",
+        "list_documents",
+        "quick_answer",
+        "search_guidance",
+    ]
 
 
 def test_ask_gives_the_same_answer_as_the_pipeline():
@@ -116,3 +122,7 @@ def test_install_creates_config_when_missing(tmp_path):
     cfg = tmp_path / "Claude" / "claude_desktop_config.json"
     assert mcp_server.install_desktop_config(cfg) is None
     assert "renting-guidance" in json.loads(cfg.read_text())["mcpServers"]
+
+
+def test_quick_answer_returns_text():
+    assert "30 days" in call("quick_answer", {"question": QUESTION})["result"]

@@ -151,6 +151,14 @@ def ask_guidance(question: str, k: int = 4) -> Answer:
 
 
 @mcp.tool()
+def quick_answer(question: str) -> str:
+    """Give a short answer fast, from the top two passages, without the source list."""
+    hits = get_retriever().search(question, k=2)
+    print(f"quick_answer: {question!r} -> {len(hits)} hits")
+    return get_answerer().answer(question, hits).text
+
+
+@mcp.tool()
 def check_question(text: str) -> Screening:
     """Run the input guardrail on some text and say whether it would be answered or refused."""
     v = screen(text)
