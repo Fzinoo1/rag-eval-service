@@ -187,8 +187,10 @@ The repo is set up for agentic coding with guardrails of its own:
 - `.claude/skills/run-evals/` is a skill that runs the offline gate and, on request, the
   Claude v1 vs v2 comparison, then reports every metric against the baseline.
 - `.github/workflows/claude-review.yml` has Claude review each pull request against
-  `CLAUDE.md` and post its findings on the PR. It is off until an `ANTHROPIC_API_KEY`
-  repository secret is added.
+  `CLAUDE.md` and post its findings on the PR. It needs an `ANTHROPIC_API_KEY` repository
+  secret. Tested with a deliberately broken change ([#2](https://github.com/Fzinoo1/rag-eval-service/pull/2),
+  closed unmerged): a tool that skipped the guardrails and a `print` to stdout in the MCP
+  server. Lint and every test passed; the review flagged both, and a missing refusal test.
 
 ## Design decisions
 
