@@ -7,3 +7,4 @@ eval/results/latest.json
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+.chroma-mcp/

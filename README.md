@@ -3,7 +3,7 @@
 A retrieval-augmented question-answering service over a small corpus of UK private-renting
 guidance, built to be **measured**, not just demoed. Hybrid retrieval (dense + BM25, fused
 with reciprocal rank fusion), strict grounded generation with citations and abstention, a
-FastAPI surface, and an eval harness that scores retrieval, correctness, faithfulness,
+FastAPI surface, an MCP server so Claude can use it as a tool, and an eval harness that scores retrieval, correctness, faithfulness,
 abstention and resistance to adversarial input on every CI run, and fails the build if any of
 them gets worse.
 
@@ -134,6 +134,54 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
 With `ANTHROPIC_API_KEY` in `.env`, `/ask` and `rag-eval` switch to Claude automatically.
 `RAG_PROMPT_VERSION` picks the prompt (default `v2`).
 
+## Use it from Claude (MCP)
+
+`rag-mcp` is an MCP server, so Claude Desktop, Claude Code or any MCP client can use the
+service as tools. Every tool runs the same code the API and the evals use: questions are
+screened, answers go through `pipeline.ask`, and refusals and abstentions come back as fields
+the client can act on.
+
+| Tool | What it does |
+|---|---|
+| `ask_guidance` | Grounded answer with numbered sources, `abstained` and `refused` flags, prompt version |
+| `search_guidance` | Top-k passages with doc, section and fused score (screened query) |
+| `check_question` | Runs the input guardrail alone and names the category if blocked |
+| `list_documents` | The eight documents in the corpus |
+
+Add it to Claude Desktop on a Mac (keeps any other servers, backs up the old config):
+
+```bash
+rag-mcp --install-claude-desktop    # then quit Claude Desktop fully and reopen it
+```
+
+Then ask Claude something like *"Using the renting guidance tools, how long does my landlord
+have to protect my deposit?"*. Answers use Claude when `ANTHROPIC_API_KEY` is in `.env`, and
+the offline extractive answerer otherwise. For Claude Code:
+`claude mcp add renting-guidance -- "$(pwd)/.venv/bin/python" -m rag_service.mcp_server`.
+
+The server builds its own index on first use (`.chroma-mcp/`), so no ingest step is needed,
+and it writes nothing to stdout, which carries the protocol.
+
+Tested in `tests/test_mcp_server.py`: the MCP answer is identical to the pipeline's, prompt
+injection comes back refused with no sources, the search tool screens its query, and one test
+starts the server as a subprocess and talks to it over stdio with the same handshake Claude
+Desktop uses.
+
+## Working on it with Claude Code
+
+The repo is set up for agentic coding with guardrails of its own:
+
+- `CLAUDE.md` gives Claude the layout, the commands and the rules: never edit a prompt file
+  in place, never move the baseline to make CI pass, keep false blocks at zero.
+- `.claude/settings.json` blocks reading `.env`, and runs a hook before every `git commit`
+  that runs ruff and the tests and blocks the commit if either fails
+  (`.claude/hooks/test-before-commit.sh`).
+- `.claude/skills/run-evals/` is a skill that runs the offline gate and, on request, the
+  Claude v1 vs v2 comparison, then reports every metric against the baseline.
+- `.github/workflows/claude-review.yml` has Claude review each pull request against
+  `CLAUDE.md` and post its findings on the PR. It is off until an `ANTHROPIC_API_KEY`
+  repository secret is added.
+
 ## Design decisions
 
 | Decision | Why |
@@ -147,11 +195,12 @@ With `ANTHROPIC_API_KEY` in `.env`, `/ask` and `rag-eval` switch to Claude autom
 
 ## Tests
 
-34 tests, under a second, no network: chunking (heading paths, overlap, unique ids),
+43 tests, a few seconds, no network: chunking (heading paths, overlap, unique ids),
 embedder determinism, hybrid search hitting the right document, fusion ordering, every
 metric function, end-to-end offline eval and adversarial runs, guardrail attacks and
 look-alikes, prompt loading and hashing, the regression comparison in both directions, and
-the API via `TestClient`, including a blocked request.
+the API via `TestClient`, including a blocked request, and the MCP server in memory and over
+stdio, including the Claude Desktop config installer.
 
 ## Layout
 
@@ -170,7 +219,10 @@ src/rag_service/
   answering.py          ClaudeAnswerer, ExtractiveAnswerer, abstain contract
   evaluate.py           metrics, adversarial runner, regression gate (rag-eval)
   service.py            FastAPI app
+  mcp_server.py         MCP server (rag-mcp) and Claude Desktop config installer
   ingest.py             rag-ingest
+CLAUDE.md               project rules for Claude Code
+.claude/                settings (hook, .env deny), run-evals skill
 ```
 
 ## What I would add for production

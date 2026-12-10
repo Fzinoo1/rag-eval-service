@@ -13,6 +13,7 @@ dependencies = [
     "pydantic>=2.5",
     "anthropic>=0.40",
     "python-dotenv>=1.0",
+    "mcp>=2.3,<3",
 ]
 
 [project.optional-dependencies]
@@ -21,6 +22,7 @@ dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27"]
 [project.scripts]
 rag-ingest = "rag_service.ingest:main"
 rag-eval = "rag_service.evaluate:main"
+rag-mcp = "rag_service.mcp_server:main"
 
 [build-system]
 requires = ["setuptools>=68"]
