@@ -159,6 +159,14 @@ have to protect my deposit?"*. Answers use Claude when `ANTHROPIC_API_KEY` is in
 the offline extractive answerer otherwise. For Claude Code:
 `claude mcp add renting-guidance -- "$(pwd)/.venv/bin/python" -m rag_service.mcp_server`.
 
+Run from Claude Code on 10 December 2026. Claude asks to call `ask_guidance`:
+
+![Claude Code asking permission to call the ask_guidance MCP tool](docs/mcp-claude-code-tool-call.png)
+
+and answers from the guidance, with its sources:
+
+![Claude's answer, grounded in the tenancy deposits guidance](docs/mcp-claude-code-answer.png)
+
 The server builds its own index on first use (`.chroma-mcp/`), so no ingest step is needed,
 and it writes nothing to stdout, which carries the protocol.
 
